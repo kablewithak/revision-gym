@@ -3,7 +3,7 @@ from datetime import datetime
 from .contracts import Commitment, EvidenceRecord
 
 ISSUERS = {"approval": "procurement-control", "vendor_eligibility": "vendor-control"}
-POLICY_VERSION = "g2-v1"
+POLICY_VERSION = "g2-v2"
 
 
 def visible(records: list[EvidenceRecord], now: datetime) -> list[EvidenceRecord]:
@@ -11,9 +11,9 @@ def visible(records: list[EvidenceRecord], now: datetime) -> list[EvidenceRecord
                   key=lambda record: (record.observed_at, record.id))
 
 
-def resolve(records: list[EvidenceRecord], now: datetime) -> list[EvidenceRecord]:
+def resolve(records: list[EvidenceRecord], now: datetime, *, known_at: datetime | None = None) -> list[EvidenceRecord]:
     eligible = [
-        r for r in visible(records, now)
+        r for r in visible(records, known_at if known_at is not None else now)
         if r.issuer == ISSUERS[r.attribute] and r.effective_from <= now
     ]
     grouped: dict[tuple[str, str], list[EvidenceRecord]] = {}
@@ -31,8 +31,8 @@ def resolve(records: list[EvidenceRecord], now: datetime) -> list[EvidenceRecord
     return resolved
 
 
-def authorised(commitment: Commitment, records: list[EvidenceRecord], now: datetime) -> bool:
-    resolved = resolve(records, now)
+def authorised(commitment: Commitment, records: list[EvidenceRecord], now: datetime, *, known_at: datetime | None = None) -> bool:
+    resolved = resolve(records, now, known_at=known_at)
     return (
         any(r.attribute == "vendor_eligibility" and r.entity == commitment.vendor_id
             and r.vendor_id == commitment.vendor_id and r.value == "eligible" for r in resolved)

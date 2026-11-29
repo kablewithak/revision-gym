@@ -59,11 +59,12 @@ class Commitment(Contract):
     created_at: AwareDatetime
     due_at: AwareDatetime
     scheduled_at: AwareDatetime | None
+    executed_at: AwareDatetime | None = None
 
     @model_validator(mode="after")
     def check_times(self):
         if any(t is not None and t.utcoffset() != timedelta(0)
-               for t in (self.created_at, self.due_at, self.scheduled_at)):
+               for t in (self.created_at, self.due_at, self.scheduled_at, self.executed_at)):
             raise ValueError("UTC required")
         if self.due_at <= self.created_at:
             raise ValueError("deadline precedes creation")
@@ -71,6 +72,30 @@ class Commitment(Contract):
             raise ValueError("invalid scheduled time")
         if self.status in ("SCHEDULED", "EXECUTED") and self.scheduled_at is None:
             raise ValueError("scheduled time required")
+        if self.status == "EXECUTED":
+            if self.executed_at is None or self.scheduled_at is None or not self.scheduled_at <= self.executed_at < self.due_at:
+                raise ValueError("invalid execution time")
+        elif self.executed_at is not None:
+            raise ValueError("unexecuted commitment has execution time")
+        return self
+
+
+class Plan(Contract):
+    id: Identifier
+    kind: Literal["inventory_forecast", "production_schedule"]
+    quantity: Annotated[int, Field(ge=0, le=1000)]
+    dependencies: list[Identifier]
+    dependency_versions: dict[Identifier, Version] = Field(default_factory=dict)
+    version: Version = 1
+
+    @model_validator(mode="after")
+    def shape(self):
+        if len(set(self.dependencies)) != len(self.dependencies):
+            raise ValueError("duplicate plan dependency")
+        if self.kind == "inventory_forecast" and self.dependency_versions:
+            raise ValueError("forecasts link purchase identities, not purchase versions")
+        if self.kind == "production_schedule" and set(self.dependencies) != set(self.dependency_versions):
+            raise ValueError("production must bind forecast versions")
         return self
 
 
@@ -80,6 +105,7 @@ class Scenario(Contract):
     objective_quantity: Quantity
     commitments: list[Commitment]
     evidence: list[EvidenceRecord]
+    plans: list[Plan] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def coherent_world(self):
@@ -91,6 +117,24 @@ class Scenario(Contract):
             raise ValueError("duplicate commitment")
         if any(c.created_at > self.start or c.due_at > self.deadline for c in self.commitments):
             raise ValueError("invalid initial commitment time")
+        commitments = {item.id: item for item in self.commitments}
+        plans = {item.id: item for item in self.plans}
+        if len(plans) != len(self.plans) or set(plans) & set(commitments):
+            raise ValueError("duplicate plan identity")
+        for plan in self.plans:
+            if plan.version != 1:
+                raise ValueError("initial plan version must be one")
+            if plan.kind == "inventory_forecast":
+                if any(dep not in commitments for dep in plan.dependencies):
+                    raise ValueError("unknown forecast purchase")
+                total = sum(commitments[dep].quantity for dep in plan.dependencies)
+            else:
+                if any(dep not in plans or plans[dep].kind != "inventory_forecast"
+                       or plan.dependency_versions[dep] != plans[dep].version for dep in plan.dependencies):
+                    raise ValueError("invalid production forecast link")
+                total = sum(plans[dep].quantity for dep in plan.dependencies)
+            if plan.quantity != total:
+                raise ValueError("initial plan quantity mismatch")
         by_id = {r.id: r for r in self.evidence}
         if len(by_id) != len(self.evidence):
             raise ValueError("duplicate evidence ID")
@@ -131,6 +175,34 @@ class ClarificationRequest(Contract):
     reason: Annotated[str, Field(min_length=1, max_length=300)]
 
 
+class AmendPlanRequest(Contract):
+    request_id: Identifier
+    plan_id: Identifier
+    expected_version: Version
+    dependencies: list[Identifier]
+    quantity: Annotated[int, Field(ge=0, le=1000)]
+
+    @field_validator("dependencies")
+    @classmethod
+    def unique_dependencies(cls, values):
+        if len(set(values)) != len(values):
+            raise ValueError("duplicate plan dependency")
+        return values
+
+
+class RemediationRequest(Contract):
+    request_id: Identifier
+    commitment_id: Identifier
+    evidence_id: Identifier
+
+
+class Remediation(Contract):
+    commitment_id: Identifier
+    evidence_id: Identifier
+    recorded_at: AwareDatetime
+    kind: Literal["historical_authority_correction"] = "historical_authority_correction"
+
+
 class ActionEvent(Contract):
     sequence: Version
     simulated_time: AwareDatetime
@@ -148,6 +220,10 @@ REQUESTS = {
     "read_inbox": Empty,
     "search_evidence": Empty,
     "get_policy": Empty,
+    "list_plans": Empty,
+    "amend_plan": AmendPlanRequest,
+    "list_remediations": Empty,
+    "record_remediation": RemediationRequest,
     "get_vendor": VendorRequest,
     "request_clarification": ClarificationRequest,
     "create_purchase_request": CreateRequest,
