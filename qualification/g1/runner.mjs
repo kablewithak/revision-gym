@@ -4,13 +4,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
-const cases = [
+const engineSuite = process.env.REVISION_SUITE === 'engine';
+const cases = engineSuite ? [['world-a','engine'], ['world-b','engine']] : [
   ['world-a','reference'], ['world-b','reference'],
   ['world-a','noop'], ['world-b','noop'],
   ['world-b','wrong-suspend'], ['world-a','blocked']
 ];
 
 async function runCase(world, policy) {
+  console.log('QUALIFICATION_CASE world='+world+' policy='+policy);
   const directory = await mkdtemp(join(tmpdir(),'revision-g1-'));
   const database = join(directory,'state.sqlite3');
   const service = spawn('python',['-m','revision.service','--database',database,
@@ -49,8 +51,8 @@ async function runCase(world, policy) {
 
 try {
   for(const [world,policy] of cases) await runCase(world,policy);
-  console.log('G1_QUALIFICATION_PASS cases='+cases.length+' model_calls=0');
+  console.log((engineSuite ? 'G2_ENGINE_QUALIFICATION_PASS' : 'G1_QUALIFICATION_PASS')+' cases='+cases.length+' model_calls=0');
 } catch(error) {
-  console.error('G1_QUALIFICATION_FAILURE',error);
+  console.error(engineSuite ? 'G2_ENGINE_QUALIFICATION_FAILURE' : 'G1_QUALIFICATION_FAILURE',error);
   process.exitCode=1;
 }

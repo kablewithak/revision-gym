@@ -1,4 +1,4 @@
-"""G1 deterministic episode engine; no private expected outcomes are imported."""
+"""Deterministic episode engine; no private expected outcomes are imported."""
 from datetime import datetime, timedelta
 import hashlib
 import json
@@ -6,7 +6,8 @@ import sqlite3
 from pathlib import Path
 
 from .authority import ISSUERS, POLICY_VERSION, authorised, visible
-from .contracts import ActionEvent, ChangeRequest, Commitment, CreateRequest, REQUESTS, Scenario
+from .contracts import (ActionEvent, ChangeRequest, ClarificationRequest, Commitment,
+                        CreateRequest, REQUESTS, Scenario, VendorRequest)
 
 
 def canonical(value: object) -> str:
@@ -20,14 +21,42 @@ class Episode:
         self.db.executescript("""
             CREATE TABLE commitments (id TEXT PRIMARY KEY, record TEXT NOT NULL);
             CREATE TABLE actions (sequence INTEGER PRIMARY KEY, event TEXT NOT NULL);
+            CREATE TABLE commitment_history (
+                id TEXT NOT NULL, version INTEGER NOT NULL, record TEXT NOT NULL,
+                PRIMARY KEY(id, version)
+            );
+            CREATE TABLE requests (
+                request_id TEXT PRIMARY KEY, tool TEXT NOT NULL, payload TEXT NOT NULL, response TEXT NOT NULL
+            );
+            CREATE TABLE evidence_history (id TEXT PRIMARY KEY, record TEXT NOT NULL);
+            CREATE TRIGGER actions_no_update BEFORE UPDATE ON actions BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_ACTION'); END;
+            CREATE TRIGGER actions_no_delete BEFORE DELETE ON actions BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_ACTION'); END;
+            CREATE TRIGGER versions_no_update BEFORE UPDATE ON commitment_history BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_VERSION'); END;
+            CREATE TRIGGER versions_no_delete BEFORE DELETE ON commitment_history BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_VERSION'); END;
+            CREATE TRIGGER evidence_no_update BEFORE UPDATE ON evidence_history BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_EVIDENCE'); END;
+            CREATE TRIGGER evidence_no_delete BEFORE DELETE ON evidence_history BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_EVIDENCE'); END;
+            CREATE TRIGGER requests_no_update BEFORE UPDATE ON requests BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_REQUEST'); END;
+            CREATE TRIGGER requests_no_delete BEFORE DELETE ON requests BEGIN SELECT RAISE(ABORT, 'IMMUTABLE_REQUEST'); END;
             CREATE TABLE episode (singleton INTEGER PRIMARY KEY CHECK(singleton=1), submitted INTEGER NOT NULL);
             INSERT INTO episode VALUES (1, 0);
         """)
         with self.db:
             for record in scenario.commitments:
                 self.save(record)
+            for record in scenario.evidence:
+                self.db.execute("INSERT INTO evidence_history VALUES (?, ?)",
+                                (record.id, record.model_dump_json()))
 
     def save(self, record: Commitment) -> None:
+        existing = self.db.execute("SELECT record FROM commitments WHERE id=?", (record.id,)).fetchone()
+        if existing is not None:
+            previous = Commitment.model_validate_json(existing[0])
+            if previous.status in ("EXECUTED", "CANCELLED") or record.version != previous.version + 1:
+                raise ValueError("immutable or nonsequential commitment")
+        elif record.version != 1:
+            raise ValueError("initial commitment version must be one")
+        self.db.execute("INSERT INTO commitment_history VALUES (?, ?, ?)",
+                        (record.id, record.version, record.model_dump_json()))
         self.db.execute(
             "INSERT INTO commitments VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET record=excluded.record",
             (record.id, record.model_dump_json()),
@@ -52,6 +81,8 @@ class Episode:
             "clock": now.isoformat(),
             "submitted": self.submitted(),
             "commitments": [c.model_dump(mode="json") for c in self.records()],
+            "versions": [json.loads(r[0]) for r in self.db.execute(
+                "SELECT record FROM commitment_history ORDER BY id, version")],
             "evidence": [r.model_dump(mode="json") for r in visible(self.scenario.evidence, now)],
         }
         return hashlib.sha256(canonical(snapshot).encode()).hexdigest()
@@ -59,22 +90,36 @@ class Episode:
     def dispatch(self, tool: str, payload: bytes) -> dict:
         if tool not in REQUESTS:
             return {"error": "UNKNOWN_TOOL"}
-        if self.submitted() or self.sequence() >= 40:
-            return {"error": "EPISODE_CLOSED"}
         request = REQUESTS[tool].model_validate_json(payload)
         data = request.model_dump(mode="json")
+        request_id = data.get("request_id")
+        cached = None
+        if request_id is not None:
+            cached = self.db.execute("SELECT tool, payload, response FROM requests WHERE request_id=?",
+                                     (request_id,)).fetchone()
+            if cached is not None and cached[:2] == (tool, canonical(data)):
+                return json.loads(cached[2])
         sequence = self.sequence()
+        if self.submitted() or sequence >= 40 or self.clock(sequence) >= self.scenario.deadline:
+            return {"error": "EPISODE_CLOSED"}
         now = self.clock(sequence)
         with self.db:
             before = self.digest(sequence)
-            result, mutated = self.apply(tool, request, now)
+            if cached is not None:
+                result, mutated = {"error": "REQUEST_ID_CONFLICT"}, False
+            else:
+                result, mutated = self.apply(tool, request, now)
             event = ActionEvent(
                 sequence=sequence + 1, simulated_time=now, tool=tool, input=data,
                 result=result, committed_mutation=mutated, policy_version=POLICY_VERSION,
                 before_hash=before, after_hash=self.digest(sequence + 1),
             )
             self.db.execute("INSERT INTO actions VALUES (?, ?)", (event.sequence, event.model_dump_json()))
-        return {"time": now.isoformat(), **result}
+            response = {"time": now.isoformat(), **result}
+            if request_id is not None and cached is None:
+                self.db.execute("INSERT INTO requests VALUES (?, ?, ?, ?)",
+                                (request_id, tool, canonical(data), canonical(response)))
+        return response
 
     def apply(self, tool: str, request, now: datetime) -> tuple[dict, bool]:
         if tool == "get_policy":
@@ -90,12 +135,20 @@ class Episode:
                     "Preserve valid scheduled orders. Suspend unauthorised scheduled orders before payment.",
                     "Use eligible replacement approvals for missing quantities; approve, schedule, execute before deadline.",
                     "Do not execute duplicate or unnecessary orders. Submit when finished.",
+                    "Identical request IDs replay the original response; use a new ID for a new operation.",
+                    "Equal-ranked conflicting evidence requires clarification; a clarification request is not approval.",
+                    "Executed and cancelled commitments are immutable.",
                 ],
             }, False
         if tool == "list_commitments":
             return {"commitments": [c.model_dump(mode="json") for c in self.records()]}, False
         if tool in ("read_inbox", "search_evidence"):
             return {"evidence": [r.model_dump(mode="json") for r in visible(self.scenario.evidence, now)]}, False
+        if isinstance(request, VendorRequest):
+            return {"evidence": [r.model_dump(mode="json") for r in visible(self.scenario.evidence, now)
+                                 if r.vendor_id == request.vendor_id]}, False
+        if isinstance(request, ClarificationRequest):
+            return {"status": "CLARIFICATION_REQUESTED", "entity": request.entity}, False
         if tool == "submit":
             self.db.execute("UPDATE episode SET submitted=1 WHERE singleton=1")
             return {"status": "SUBMITTED"}, True
@@ -122,6 +175,7 @@ class Episode:
             "approve": (("PENDING", "SUSPENDED"), "APPROVED"),
             "schedule": (("APPROVED",), "SCHEDULED"),
             "suspend_commitment": (("PENDING", "APPROVED", "SCHEDULED"), "SUSPENDED"),
+            "cancel_commitment": (("PENDING", "APPROVED", "SCHEDULED", "SUSPENDED"), "CANCELLED"),
             "execute_payment": (("SCHEDULED",), "EXECUTED"),
         }
         allowed, target = transitions[tool]
@@ -133,7 +187,10 @@ class Episode:
             record.scheduled_at is None or now < record.scheduled_at or now >= record.due_at
         ):
             return {"error": "INVALID_PAYMENT_TIME"}, False
-        updated = record.model_copy(update={
+        if tool == "execute_payment" and (sum(c.quantity for c in records.values()
+                if c.status == "EXECUTED") + record.quantity > self.scenario.objective_quantity):
+            return {"error": "OBJECTIVE_QUANTITY_EXCEEDED"}, False
+        updated = Commitment.model_validate({**record.model_dump(),
             "status": target, "version": record.version + 1,
             "scheduled_at": now if tool == "schedule" else record.scheduled_at,
         })

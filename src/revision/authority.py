@@ -3,11 +3,12 @@ from datetime import datetime
 from .contracts import Commitment, EvidenceRecord
 
 ISSUERS = {"approval": "procurement-control", "vendor_eligibility": "vendor-control"}
-POLICY_VERSION = "g1-v1"
+POLICY_VERSION = "g2-v1"
 
 
 def visible(records: list[EvidenceRecord], now: datetime) -> list[EvidenceRecord]:
-    return [record for record in records if record.observed_at <= now]
+    return sorted((record for record in records if record.observed_at <= now),
+                  key=lambda record: (record.observed_at, record.id))
 
 
 def resolve(records: list[EvidenceRecord], now: datetime) -> list[EvidenceRecord]:

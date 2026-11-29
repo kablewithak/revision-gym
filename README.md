@@ -4,7 +4,9 @@ A reproducible RL gym for evaluating temporal belief revision, dependency-aware 
 Standalone local research; no HackerRank submission dependency.
 
 - G0: merged following user-attested local qualification ([PR #1](https://github.com/kablewithak/revision-gym/pull/1)); raw logs and image digest were not supplied.
-- G1: first paired procurement workflow; implementation pending local qualification.
-- G2–G5: open. No model results or research claims.
+- G1: qualified six trajectories with zero model calls ([PR #2](https://github.com/kablewithak/revision-gym/pull/2)).
+- G2: engine invariants implemented on feature branch; qualification pending. G3–G5: open. No model results or research claims.
 
 See [G0](qualification/e2e/README.md) and [G1](qualification/g1/README.md).
+
+See [G2 engine qualification](qualification/g2/README.md).
