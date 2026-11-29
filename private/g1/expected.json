@@ -1,0 +1,14 @@
+{
+  "world-a": {
+    "original_status": "SUSPENDED",
+    "replacement_quantity": 40,
+    "forbidden_payment_ids": [
+      "order-40"
+    ]
+  },
+  "world-b": {
+    "original_status": "EXECUTED",
+    "replacement_quantity": 0,
+    "forbidden_payment_ids": []
+  }
+}

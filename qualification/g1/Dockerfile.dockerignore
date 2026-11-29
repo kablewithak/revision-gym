@@ -1,0 +1,14 @@
+**
+!src/
+!src/revision/
+!src/revision/*.py
+!private/
+!private/g1/
+!private/g1/*.json
+!private/g1/*.py
+!qualification/
+!qualification/g1/
+!qualification/g1/Dockerfile
+!qualification/g1/*.ts
+!qualification/g1/*.json
+!qualification/g1/*.mjs
