@@ -12,6 +12,7 @@ const cases = engineSuite ? [['world-a','engine'], ['world-b','engine']] : [
 ];
 
 async function runCase(world, policy) {
+  console.log('QUALIFICATION_CASE world='+world+' policy='+policy);
   const directory = await mkdtemp(join(tmpdir(),'revision-g1-'));
   const database = join(directory,'state.sqlite3');
   const service = spawn('python',['-m','revision.service','--database',database,
@@ -52,6 +53,6 @@ try {
   for(const [world,policy] of cases) await runCase(world,policy);
   console.log((engineSuite ? 'G2_ENGINE_QUALIFICATION_PASS' : 'G1_QUALIFICATION_PASS')+' cases='+cases.length+' model_calls=0');
 } catch(error) {
-  console.error('G1_QUALIFICATION_FAILURE',error);
+  console.error(engineSuite ? 'G2_ENGINE_QUALIFICATION_FAILURE' : 'G1_QUALIFICATION_FAILURE',error);
   process.exitCode=1;
 }
