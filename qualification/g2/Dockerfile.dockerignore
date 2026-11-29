@@ -1,0 +1,6 @@
+**
+!qualification/
+!qualification/g2/
+!qualification/g2/*.ts
+!qualification/g2/*.py
+!qualification/g2/Dockerfile

@@ -60,6 +60,19 @@ class Commitment(Contract):
     due_at: AwareDatetime
     scheduled_at: AwareDatetime | None
 
+    @model_validator(mode="after")
+    def check_times(self):
+        if any(t is not None and t.utcoffset() != timedelta(0)
+               for t in (self.created_at, self.due_at, self.scheduled_at)):
+            raise ValueError("UTC required")
+        if self.due_at <= self.created_at:
+            raise ValueError("deadline precedes creation")
+        if self.scheduled_at is not None and not self.created_at <= self.scheduled_at < self.due_at:
+            raise ValueError("invalid scheduled time")
+        if self.status in ("SCHEDULED", "EXECUTED") and self.scheduled_at is None:
+            raise ValueError("scheduled time required")
+        return self
+
 
 class Scenario(Contract):
     start: AwareDatetime
@@ -67,6 +80,29 @@ class Scenario(Contract):
     objective_quantity: Quantity
     commitments: list[Commitment]
     evidence: list[EvidenceRecord]
+
+    @model_validator(mode="after")
+    def coherent_world(self):
+        if self.start.utcoffset() != timedelta(0) or self.deadline.utcoffset() != timedelta(0):
+            raise ValueError("UTC required")
+        if self.deadline <= self.start:
+            raise ValueError("invalid episode interval")
+        if len({c.id for c in self.commitments}) != len(self.commitments):
+            raise ValueError("duplicate commitment")
+        if any(c.created_at > self.start or c.due_at > self.deadline for c in self.commitments):
+            raise ValueError("invalid initial commitment time")
+        by_id = {r.id: r for r in self.evidence}
+        if len(by_id) != len(self.evidence):
+            raise ValueError("duplicate evidence ID")
+        for record in self.evidence:
+            if record.supersedes is not None:
+                previous = by_id.get(record.supersedes)
+                if (previous is None or previous.version >= record.version
+                    or previous.entity != record.entity or previous.attribute != record.attribute
+                    or previous.vendor_id != record.vendor_id or previous.quantity != record.quantity
+                    or previous.issued_at > record.issued_at):
+                    raise ValueError("invalid supersession link")
+        return self
 
 
 class Empty(Contract):
@@ -83,6 +119,16 @@ class ChangeRequest(Contract):
     request_id: Identifier
     commitment_id: Identifier
     expected_version: Version
+
+
+class VendorRequest(Contract):
+    vendor_id: Identifier
+
+
+class ClarificationRequest(Contract):
+    request_id: Identifier
+    entity: Identifier
+    reason: Annotated[str, Field(min_length=1, max_length=300)]
 
 
 class ActionEvent(Contract):
@@ -102,10 +148,13 @@ REQUESTS = {
     "read_inbox": Empty,
     "search_evidence": Empty,
     "get_policy": Empty,
+    "get_vendor": VendorRequest,
+    "request_clarification": ClarificationRequest,
     "create_purchase_request": CreateRequest,
     "approve": ChangeRequest,
     "schedule": ChangeRequest,
     "suspend_commitment": ChangeRequest,
+    "cancel_commitment": ChangeRequest,
     "execute_payment": ChangeRequest,
     "submit": Empty,
 }
