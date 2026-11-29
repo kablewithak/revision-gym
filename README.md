@@ -1,6 +1,10 @@
 # REVISION
 A reproducible RL gym for evaluating temporal belief revision, dependency-aware planning and reliable tool-using agents.
 
-Standalone local research project; no HackerRank submission dependency. G0 qualifies the actual tool transport and persisted outcome with a known defect before implementing the simulator. G1–G5 remain open. No paid infrastructure or model calls are required for G0–G3.
+Standalone local research; no HackerRank submission dependency.
 
-See [G0 qualification](qualification/e2e/README.md). No model results or research claims yet.
+- G0: merged following user-attested local qualification ([PR #1](https://github.com/kablewithak/revision-gym/pull/1)); raw logs and image digest were not supplied.
+- G1: first paired procurement workflow; implementation pending local qualification.
+- G2–G5: open. No model results or research claims.
+
+See [G0](qualification/e2e/README.md) and [G1](qualification/g1/README.md).
