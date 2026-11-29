@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const engineSuite = process.env.REVISION_SUITE === 'engine';
-const cases = engineSuite ? [['world-a','engine'], ['world-b','engine']] : [
+const dependencySuite = process.env.REVISION_SUITE === 'dependencies';
+const cases = dependencySuite ? [['cascade-a','reference'],['cascade-b','reference'],['cascade-a','shallow'],['retro-a','reference'],['retro-b','reference'],['retro-a','missing-remediation']] : engineSuite ? [['world-a','engine'], ['world-b','engine']] : [
   ['world-a','reference'], ['world-b','reference'],
   ['world-a','noop'], ['world-b','noop'],
   ['world-b','wrong-suspend'], ['world-a','blocked']
@@ -16,7 +17,7 @@ async function runCase(world, policy) {
   const directory = await mkdtemp(join(tmpdir(),'revision-g1-'));
   const database = join(directory,'state.sqlite3');
   const service = spawn('python',['-m','revision.service','--database',database,
-    '--scenario','private/g1/'+world+'.json'],{stdio:'inherit'});
+    '--scenario','private/'+(dependencySuite?'g2':'g1')+'/'+world+'.json'],{stdio:'inherit'});
   let serviceError;
   service.on('error',error=>{serviceError=error;});
   const closed = new Promise(resolve=>service.once('close',resolve));
@@ -51,8 +52,8 @@ async function runCase(world, policy) {
 
 try {
   for(const [world,policy] of cases) await runCase(world,policy);
-  console.log((engineSuite ? 'G2_ENGINE_QUALIFICATION_PASS' : 'G1_QUALIFICATION_PASS')+' cases='+cases.length+' model_calls=0');
+  console.log((dependencySuite ? 'G2_DEPENDENCY_QUALIFICATION_PASS' : engineSuite ? 'G2_ENGINE_QUALIFICATION_PASS' : 'G1_QUALIFICATION_PASS')+' cases='+cases.length+' model_calls=0');
 } catch(error) {
-  console.error(engineSuite ? 'G2_ENGINE_QUALIFICATION_FAILURE' : 'G1_QUALIFICATION_FAILURE',error);
+  console.error(dependencySuite ? 'G2_DEPENDENCY_QUALIFICATION_FAILURE' : engineSuite ? 'G2_ENGINE_QUALIFICATION_FAILURE' : 'G1_QUALIFICATION_FAILURE',error);
   process.exitCode=1;
 }

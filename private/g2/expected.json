@@ -1,0 +1,22 @@
+{
+  "cascade-a": {
+    "original": "SUSPENDED",
+    "plan_revision": true,
+    "remediation": false
+  },
+  "cascade-b": {
+    "original": "EXECUTED",
+    "plan_revision": false,
+    "remediation": false
+  },
+  "retro-a": {
+    "original": "EXECUTED",
+    "plan_revision": false,
+    "remediation": true
+  },
+  "retro-b": {
+    "original": "EXECUTED",
+    "plan_revision": false,
+    "remediation": false
+  }
+}

@@ -1,0 +1,16 @@
+**
+!src/
+!src/revision/
+!src/revision/*.py
+!private/
+!private/g2/
+!private/g2/*.json
+!private/g2/*.py
+!qualification/
+!qualification/g1/
+!qualification/g1/e2e.config.ts
+!qualification/g1/package.json
+!qualification/g1/runner.mjs
+!qualification/g2-dependencies/
+!qualification/g2-dependencies/Dockerfile
+!qualification/g2-dependencies/*.ts

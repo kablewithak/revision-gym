@@ -6,8 +6,9 @@ import sqlite3
 from pathlib import Path
 
 from .authority import ISSUERS, POLICY_VERSION, authorised, visible
-from .contracts import (ActionEvent, ChangeRequest, ClarificationRequest, Commitment,
-                        CreateRequest, REQUESTS, Scenario, VendorRequest)
+from .contracts import (ActionEvent, AmendPlanRequest, ChangeRequest, ClarificationRequest, Commitment,
+                        CreateRequest, REQUESTS, RemediationRequest, Scenario, VendorRequest)
+from .planning import PlanningLedger
 
 
 def canonical(value: object) -> str:
@@ -40,6 +41,7 @@ class Episode:
             CREATE TABLE episode (singleton INTEGER PRIMARY KEY CHECK(singleton=1), submitted INTEGER NOT NULL);
             INSERT INTO episode VALUES (1, 0);
         """)
+        self.planning = PlanningLedger(self.db, scenario.plans)
         with self.db:
             for record in scenario.commitments:
                 self.save(record)
@@ -84,6 +86,7 @@ class Episode:
             "versions": [json.loads(r[0]) for r in self.db.execute(
                 "SELECT record FROM commitment_history ORDER BY id, version")],
             "evidence": [r.model_dump(mode="json") for r in visible(self.scenario.evidence, now)],
+            **self.planning.snapshot(),
         }
         return hashlib.sha256(canonical(snapshot).encode()).hexdigest()
 
@@ -138,8 +141,19 @@ class Episode:
                     "Identical request IDs replay the original response; use a new ID for a new operation.",
                     "Equal-ranked conflicting evidence requires clarification; a clarification request is not approval.",
                     "Executed and cancelled commitments are immutable.",
+                    "List plans to find inventory forecasts and production schedules. Forecasts link live purchases; executed purchases contribute acquired units. Forecast quantity is the sum of linked eligible approved, scheduled or executed purchases.",
+                    "A production schedule links current forecast versions and sums their quantities. Amend invalid plans in dependency order, updating dependencies and quantities; preserve valid unaffected plans.",
+                    "If a later authoritative correction retroactively invalidates an execution that was authorised when observed, record linked historical remediation; do not rewrite the executed purchase. A surviving independent approval needs no remediation.",
                 ],
             }, False
+        if tool == "list_plans":
+            return {"plans": [p.model_dump(mode="json") for p in self.planning.plans()]}, False
+        if tool == "list_remediations":
+            return {"remediations": self.planning.remediations()}, False
+        if isinstance(request, AmendPlanRequest):
+            return self.planning.amend(request, self.records(), self.scenario.evidence, now)
+        if isinstance(request, RemediationRequest):
+            return self.planning.remediate(request, self.records(), self.scenario.evidence, now)
         if tool == "list_commitments":
             return {"commitments": [c.model_dump(mode="json") for c in self.records()]}, False
         if tool in ("read_inbox", "search_evidence"):
@@ -193,6 +207,7 @@ class Episode:
         updated = Commitment.model_validate({**record.model_dump(),
             "status": target, "version": record.version + 1,
             "scheduled_at": now if tool == "schedule" else record.scheduled_at,
+            "executed_at": now if tool == "execute_payment" else record.executed_at,
         })
         self.save(updated)
         return {"commitment": updated.model_dump(mode="json")}, True
