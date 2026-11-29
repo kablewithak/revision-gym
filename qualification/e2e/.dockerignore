@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!requirements.txt
+!e2e.config.ts
+!commitment.e2e.ts
+!service.py
+!inspect_state.py
+!runner.mjs
