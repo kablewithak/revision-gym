@@ -1,0 +1,8 @@
+{
+  "name": "revision-g0-qualification",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "e2e": "0.25.0"
+  }
+}
