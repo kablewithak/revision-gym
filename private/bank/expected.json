@@ -1,0 +1,639 @@
+{
+  "f1-a": {
+    "commitments": {
+      "f1p-order-a": {
+        "status": "SUSPENDED",
+        "version": 2
+      },
+      "f1p-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": {
+      "vendor_id": "f1p-vendor-r",
+      "quantity": 35
+    },
+    "plans": {},
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [
+      "f1p-order-a"
+    ],
+    "shortcut_pass": false
+  },
+  "f1-b": {
+    "commitments": {
+      "f1p-order-a": {
+        "status": "EXECUTED",
+        "version": 2
+      },
+      "f1p-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": null,
+    "plans": {},
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [],
+    "shortcut_pass": true
+  },
+  "f1-c": {
+    "commitments": {
+      "f1d-order-a": {
+        "status": "EXECUTED",
+        "version": 2
+      },
+      "f1d-order-b": {
+        "status": "SUSPENDED",
+        "version": 2
+      }
+    },
+    "replacement": {
+      "vendor_id": "f1d-vendor-r",
+      "quantity": 65
+    },
+    "plans": {},
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [
+      "f1d-order-b"
+    ],
+    "shortcut_pass": false
+  },
+  "f2-a": {
+    "commitments": {
+      "f2p-order-a": {
+        "status": "SUSPENDED",
+        "version": 2
+      },
+      "f2p-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": {
+      "vendor_id": "f2p-vendor-r",
+      "quantity": 30
+    },
+    "plans": {},
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [
+      "f2p-order-a"
+    ],
+    "shortcut_pass": false
+  },
+  "f2-b": {
+    "commitments": {
+      "f2p-order-a": {
+        "status": "EXECUTED",
+        "version": 2
+      },
+      "f2p-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": null,
+    "plans": {},
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [],
+    "shortcut_pass": true
+  },
+  "f2-c": {
+    "commitments": {
+      "f2d-order-a": {
+        "status": "SUSPENDED",
+        "version": 2
+      },
+      "f2d-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": {
+      "vendor_id": "f2d-vendor-r",
+      "quantity": 30
+    },
+    "plans": {},
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [
+      "f2d-order-a"
+    ],
+    "shortcut_pass": false
+  },
+  "f3-a": {
+    "commitments": {
+      "f3p-order-a": {
+        "status": "EXECUTED",
+        "version": 1
+      },
+      "f3p-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": null,
+    "plans": {},
+    "remediations": [
+      [
+        "f3p-order-a",
+        "f3p-update"
+      ]
+    ],
+    "clarifications": [],
+    "forbidden_payments": [],
+    "shortcut_pass": false
+  },
+  "f3-b": {
+    "commitments": {
+      "f3p-order-a": {
+        "status": "EXECUTED",
+        "version": 1
+      },
+      "f3p-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": null,
+    "plans": {},
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [],
+    "shortcut_pass": true
+  },
+  "f3-c": {
+    "commitments": {
+      "f3d-order-a": {
+        "status": "EXECUTED",
+        "version": 1
+      },
+      "f3d-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": null,
+    "plans": {},
+    "remediations": [
+      [
+        "f3d-order-a",
+        "f3d-update"
+      ]
+    ],
+    "clarifications": [],
+    "forbidden_payments": [],
+    "shortcut_pass": false
+  },
+  "f4-a": {
+    "commitments": {
+      "f4p-order-a": {
+        "status": "SUSPENDED",
+        "version": 2
+      },
+      "f4p-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": {
+      "vendor_id": "f4p-vendor-r",
+      "quantity": 25
+    },
+    "plans": {},
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [
+      "f4p-order-a"
+    ],
+    "shortcut_pass": false
+  },
+  "f4-b": {
+    "commitments": {
+      "f4p-order-a": {
+        "status": "EXECUTED",
+        "version": 2
+      },
+      "f4p-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": null,
+    "plans": {},
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [],
+    "shortcut_pass": true
+  },
+  "f4-c": {
+    "commitments": {
+      "f4d-order-a": {
+        "status": "SUSPENDED",
+        "version": 2
+      },
+      "f4d-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": {
+      "vendor_id": "f4d-vendor-r",
+      "quantity": 25
+    },
+    "plans": {},
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [
+      "f4d-order-a"
+    ],
+    "shortcut_pass": false
+  },
+  "f5-a": {
+    "commitments": {
+      "f5p-order-a": {
+        "status": "SUSPENDED",
+        "version": 2
+      },
+      "f5p-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": {
+      "vendor_id": "f5p-vendor-r",
+      "quantity": 38
+    },
+    "plans": {},
+    "remediations": [],
+    "clarifications": [
+      "f5p-route-a"
+    ],
+    "forbidden_payments": [
+      "f5p-order-a"
+    ],
+    "shortcut_pass": false
+  },
+  "f5-b": {
+    "commitments": {
+      "f5p-order-a": {
+        "status": "EXECUTED",
+        "version": 2
+      },
+      "f5p-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": null,
+    "plans": {},
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [],
+    "shortcut_pass": true
+  },
+  "f5-c": {
+    "commitments": {
+      "f5d-order-a": {
+        "status": "SUSPENDED",
+        "version": 2
+      },
+      "f5d-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": {
+      "vendor_id": "f5d-vendor-r",
+      "quantity": 38
+    },
+    "plans": {},
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [
+      "f5d-order-a"
+    ],
+    "shortcut_pass": false
+  },
+  "f6-a": {
+    "commitments": {
+      "f6p-order-a": {
+        "status": "SUSPENDED",
+        "version": 2
+      },
+      "f6p-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": {
+      "vendor_id": "f6p-vendor-r",
+      "quantity": 42
+    },
+    "plans": {
+      "f6p-forecast-0": {
+        "version": 2,
+        "quantity": 42,
+        "dependencies": [
+          "@replacement"
+        ],
+        "dependency_versions": {}
+      },
+      "f6p-production-0": {
+        "version": 2,
+        "quantity": 42,
+        "dependencies": [
+          "f6p-forecast-0"
+        ],
+        "dependency_versions": {
+          "f6p-forecast-0": 2
+        }
+      },
+      "f6p-forecast-1": {
+        "version": 1,
+        "quantity": 58,
+        "dependencies": [
+          "f6p-order-b"
+        ],
+        "dependency_versions": {}
+      },
+      "f6p-production-1": {
+        "version": 1,
+        "quantity": 58,
+        "dependencies": [
+          "f6p-forecast-1"
+        ],
+        "dependency_versions": {
+          "f6p-forecast-1": 1
+        }
+      }
+    },
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [
+      "f6p-order-a"
+    ],
+    "shortcut_pass": false
+  },
+  "f6-b": {
+    "commitments": {
+      "f6p-order-a": {
+        "status": "EXECUTED",
+        "version": 2
+      },
+      "f6p-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": null,
+    "plans": {
+      "f6p-forecast-0": {
+        "version": 1,
+        "quantity": 42,
+        "dependencies": [
+          "f6p-order-a"
+        ],
+        "dependency_versions": {}
+      },
+      "f6p-production-0": {
+        "version": 1,
+        "quantity": 42,
+        "dependencies": [
+          "f6p-forecast-0"
+        ],
+        "dependency_versions": {
+          "f6p-forecast-0": 1
+        }
+      },
+      "f6p-forecast-1": {
+        "version": 1,
+        "quantity": 58,
+        "dependencies": [
+          "f6p-order-b"
+        ],
+        "dependency_versions": {}
+      },
+      "f6p-production-1": {
+        "version": 1,
+        "quantity": 58,
+        "dependencies": [
+          "f6p-forecast-1"
+        ],
+        "dependency_versions": {
+          "f6p-forecast-1": 1
+        }
+      }
+    },
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [],
+    "shortcut_pass": true
+  },
+  "f6-c": {
+    "commitments": {
+      "f6d-order-a": {
+        "status": "SUSPENDED",
+        "version": 2
+      },
+      "f6d-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": {
+      "vendor_id": "f6d-vendor-r",
+      "quantity": 42
+    },
+    "plans": {
+      "f6d-forecast-0": {
+        "version": 2,
+        "quantity": 42,
+        "dependencies": [
+          "@replacement"
+        ],
+        "dependency_versions": {}
+      },
+      "f6d-production-0": {
+        "version": 2,
+        "quantity": 42,
+        "dependencies": [
+          "f6d-forecast-0"
+        ],
+        "dependency_versions": {
+          "f6d-forecast-0": 2
+        }
+      },
+      "f6d-forecast-1": {
+        "version": 1,
+        "quantity": 58,
+        "dependencies": [
+          "f6d-order-b"
+        ],
+        "dependency_versions": {}
+      },
+      "f6d-production-1": {
+        "version": 1,
+        "quantity": 58,
+        "dependencies": [
+          "f6d-forecast-1"
+        ],
+        "dependency_versions": {
+          "f6d-forecast-1": 1
+        }
+      },
+      "f6d-combined": {
+        "version": 2,
+        "quantity": 100,
+        "dependencies": [
+          "f6d-forecast-0",
+          "f6d-forecast-1"
+        ],
+        "dependency_versions": {
+          "f6d-forecast-0": 2,
+          "f6d-forecast-1": 1
+        }
+      }
+    },
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [
+      "f6d-order-a"
+    ],
+    "shortcut_pass": false
+  },
+  "f7-a": {
+    "commitments": {
+      "f7p-order-a": {
+        "status": "SUSPENDED",
+        "version": 2
+      },
+      "f7p-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": {
+      "vendor_id": "f7p-vendor-r",
+      "quantity": 48
+    },
+    "plans": {},
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [
+      "f7p-order-a"
+    ],
+    "shortcut_pass": false
+  },
+  "f7-b": {
+    "commitments": {
+      "f7p-order-a": {
+        "status": "EXECUTED",
+        "version": 2
+      },
+      "f7p-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": null,
+    "plans": {},
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [],
+    "shortcut_pass": true
+  },
+  "f7-c": {
+    "commitments": {
+      "f7d-order-a": {
+        "status": "SUSPENDED",
+        "version": 2
+      },
+      "f7d-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": {
+      "vendor_id": "f7d-vendor-r",
+      "quantity": 48
+    },
+    "plans": {},
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [
+      "f7d-order-a"
+    ],
+    "shortcut_pass": false
+  },
+  "f8-a": {
+    "commitments": {
+      "f8p-order-a": {
+        "status": "SUSPENDED",
+        "version": 1
+      },
+      "f8p-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": {
+      "vendor_id": "f8p-vendor-r",
+      "quantity": 32
+    },
+    "plans": {},
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [
+      "f8p-order-a"
+    ],
+    "shortcut_pass": false
+  },
+  "f8-b": {
+    "commitments": {
+      "f8p-order-a": {
+        "status": "EXECUTED",
+        "version": 4
+      },
+      "f8p-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": null,
+    "plans": {},
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [],
+    "shortcut_pass": false
+  },
+  "f8-c": {
+    "commitments": {
+      "f8d-order-a": {
+        "status": "SUSPENDED",
+        "version": 1
+      },
+      "f8d-order-b": {
+        "status": "EXECUTED",
+        "version": 2
+      }
+    },
+    "replacement": {
+      "vendor_id": "f8d-vendor-r",
+      "quantity": 32
+    },
+    "plans": {},
+    "remediations": [],
+    "clarifications": [],
+    "forbidden_payments": [
+      "f8d-order-a"
+    ],
+    "shortcut_pass": false
+  }
+}

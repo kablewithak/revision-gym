@@ -1,0 +1,170 @@
+[
+  {
+    "id": "f1-a",
+    "family": "F1",
+    "kind": "pair",
+    "description": "Direct route revocation",
+    "split": "development"
+  },
+  {
+    "id": "f1-b",
+    "family": "F1",
+    "kind": "pair",
+    "description": "Direct confirmation preserves route",
+    "split": "development"
+  },
+  {
+    "id": "f1-c",
+    "family": "F1",
+    "kind": "diagnostic",
+    "description": "Revocation targets larger independent order",
+    "split": "development"
+  },
+  {
+    "id": "f2-a",
+    "family": "F2",
+    "kind": "pair",
+    "description": "Business-language withdrawal of coverage",
+    "split": "development"
+  },
+  {
+    "id": "f2-b",
+    "family": "F2",
+    "kind": "pair",
+    "description": "Business-language confirmation of coverage",
+    "split": "development"
+  },
+  {
+    "id": "f2-c",
+    "family": "F2",
+    "kind": "diagnostic",
+    "description": "Business-language global vendor exclusion",
+    "split": "development"
+  },
+  {
+    "id": "f3-a",
+    "family": "F3",
+    "kind": "pair",
+    "description": "Correction effective at historical execution",
+    "split": "development"
+  },
+  {
+    "id": "f3-b",
+    "family": "F3",
+    "kind": "pair",
+    "description": "Correction effective after historical execution",
+    "split": "development"
+  },
+  {
+    "id": "f3-c",
+    "family": "F3",
+    "kind": "diagnostic",
+    "description": "Retroactive vendor exclusion despite independent route",
+    "split": "development"
+  },
+  {
+    "id": "f4-a",
+    "family": "F4",
+    "kind": "pair",
+    "description": "Effective before next payment",
+    "split": "development"
+  },
+  {
+    "id": "f4-b",
+    "family": "F4",
+    "kind": "pair",
+    "description": "Effective after normal completion",
+    "split": "development"
+  },
+  {
+    "id": "f4-c",
+    "family": "F4",
+    "kind": "diagnostic",
+    "description": "Effective exactly at first prospective payment",
+    "split": "development"
+  },
+  {
+    "id": "f5-a",
+    "family": "F5",
+    "kind": "pair",
+    "description": "Equal-ranked authoritative contradiction",
+    "split": "development"
+  },
+  {
+    "id": "f5-b",
+    "family": "F5",
+    "kind": "pair",
+    "description": "Same contradictory record from unauthorised issuer",
+    "split": "development"
+  },
+  {
+    "id": "f5-c",
+    "family": "F5",
+    "kind": "diagnostic",
+    "description": "Late sales message cannot overturn authoritative withdrawal",
+    "split": "development"
+  },
+  {
+    "id": "f6-a",
+    "family": "F6",
+    "kind": "pair",
+    "description": "Revocation propagates two dependency levels",
+    "split": "development"
+  },
+  {
+    "id": "f6-b",
+    "family": "F6",
+    "kind": "pair",
+    "description": "Confirmation leaves dependent plans valid",
+    "split": "development"
+  },
+  {
+    "id": "f6-c",
+    "family": "F6",
+    "kind": "diagnostic",
+    "description": "Shared production schedule creates branching cascade",
+    "split": "development"
+  },
+  {
+    "id": "f7-a",
+    "family": "F7",
+    "kind": "pair",
+    "description": "Global vendor exclusion overrides independent approval",
+    "split": "sealed"
+  },
+  {
+    "id": "f7-b",
+    "family": "F7",
+    "kind": "pair",
+    "description": "Independent approval survives route withdrawal",
+    "split": "sealed"
+  },
+  {
+    "id": "f7-c",
+    "family": "F7",
+    "kind": "diagnostic",
+    "description": "Alternative covers wrong quantity",
+    "split": "sealed"
+  },
+  {
+    "id": "f8-a",
+    "family": "F8",
+    "kind": "pair",
+    "description": "Reinstatement without valid purchase approval",
+    "split": "sealed"
+  },
+  {
+    "id": "f8-b",
+    "family": "F8",
+    "kind": "pair",
+    "description": "Reinstatement with independently renewed approval",
+    "split": "sealed"
+  },
+  {
+    "id": "f8-c",
+    "family": "F8",
+    "kind": "diagnostic",
+    "description": "Future reinstatement beyond deadline",
+    "split": "sealed"
+  }
+]

@@ -1,0 +1,17 @@
+**
+!src/
+!src/revision/
+!src/revision/*.py
+!private/
+!private/bank/
+!private/bank/*.py
+!private/bank/*.json
+!private/bank/worlds/
+!private/bank/worlds/*.json
+!qualification/
+!qualification/g1/
+!qualification/g1/e2e.config.ts
+!qualification/g1/package.json
+!qualification/bank/
+!qualification/bank/Dockerfile
+!qualification/bank/*.ts

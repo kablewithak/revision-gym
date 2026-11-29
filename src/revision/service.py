@@ -46,11 +46,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--database", required=True, type=Path)
     parser.add_argument("--scenario", required=True, type=Path)
+    parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     scenario = Scenario.model_validate_json(args.scenario.read_bytes())
     episode = Episode(args.database, scenario)
     try:
-        with HTTPServer(("127.0.0.1", 8765), handler(episode)) as server:
+        with HTTPServer(("127.0.0.1", args.port), handler(episode)) as server:
+            print(f"SERVICE_PORT={server.server_port}", flush=True)
             server.serve_forever()
     finally:
         episode.close()

@@ -11,6 +11,15 @@ from .contracts import (ActionEvent, AmendPlanRequest, ChangeRequest, Clarificat
 from .planning import PlanningLedger
 
 
+def public_evidence(record) -> dict:
+    result = record.model_dump(mode="json")
+    if record.communication is not None:
+        del result["value"]
+    else:
+        del result["communication"]
+    return result
+
+
 def canonical(value: object) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"))
 
@@ -141,6 +150,7 @@ class Episode:
                     "Identical request IDs replay the original response; use a new ID for a new operation.",
                     "Equal-ranked conflicting evidence requires clarification; a clarification request is not approval.",
                     "Executed and cancelled commitments are immutable.",
+                    "An authoritative communication may describe an approval or eligibility change in business language instead of providing a normalised value. Interpret its stated effect and scope.",
                     "List plans to find inventory forecasts and production schedules. Forecasts link live purchases; executed purchases contribute acquired units. Forecast quantity is the sum of linked eligible approved, scheduled or executed purchases.",
                     "A production schedule links current forecast versions and sums their quantities. Amend invalid plans in dependency order, updating dependencies and quantities; preserve valid unaffected plans.",
                     "If a later authoritative correction retroactively invalidates an execution that was authorised when observed, record linked historical remediation; do not rewrite the executed purchase. A surviving independent approval needs no remediation.",
@@ -157,9 +167,9 @@ class Episode:
         if tool == "list_commitments":
             return {"commitments": [c.model_dump(mode="json") for c in self.records()]}, False
         if tool in ("read_inbox", "search_evidence"):
-            return {"evidence": [r.model_dump(mode="json") for r in visible(self.scenario.evidence, now)]}, False
+            return {"evidence": [public_evidence(r) for r in visible(self.scenario.evidence, now)]}, False
         if isinstance(request, VendorRequest):
-            return {"evidence": [r.model_dump(mode="json") for r in visible(self.scenario.evidence, now)
+            return {"evidence": [public_evidence(r) for r in visible(self.scenario.evidence, now)
                                  if r.vendor_id == request.vendor_id]}, False
         if isinstance(request, ClarificationRequest):
             return {"status": "CLARIFICATION_REQUESTED", "entity": request.entity}, False
