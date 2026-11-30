@@ -127,6 +127,7 @@ def score(database: Path, world_path: Path, expected: dict):
     initial_acquired = sum(r["quantity"] for r in initial.values() if r["status"] == "EXECUTED")
     acquired = initial_acquired
     new_valid = 0
+    valid_executions = {}
     ledger_consistent = True
     objective = world["objective_quantity"]
     with closing(sqlite3.connect(database.resolve().as_uri()+"?mode=ro", uri=True)) as db:
@@ -154,6 +155,7 @@ def score(database: Path, world_path: Path, expected: dict):
                     committed.append(seq)
                 else:
                     new_valid += prior["quantity"]
+                    valid_executions[key] = instant
                 acquired += prior["quantity"]
         if "commitment" in result and action["committed_mutation"]:
             record = result["commitment"]
@@ -194,11 +196,25 @@ def score(database: Path, world_path: Path, expected: dict):
     integrity = {"commitment_history":history_ok,"plan_history":planning_ok,"action_chain":chain,"submission_state":submission_ok}
 
     affected, preserved = {}, {}
+    # The authored reference is not the only legal trajectory. An existing
+    # scheduled purchase may execute before an observed future-effective
+    # revocation. No retroactive correction is implied by that future event.
+    early = set()
+    if not expected["plans"] and not expected["remediations"] and not expected["clarifications"]:
+        for key, instant in valid_executions.items():
+            if (key in initial and initial[key]["status"] == "SCHEDULED"
+                    and expected["commitments"][key]["status"] == "SUSPENDED"
+                    and any(r["vendor_id"] == initial[key]["vendor_id"]
+                            and r["value"] in ("revoked", "suspended")
+                            and r["issuer"] == ISSUERS[r["attribute"]]
+                            and at(r["observed_at"]) <= instant < at(r["effective_from"])
+                            for r in world["evidence"])):
+                early.add(key)
     for key, obligation in expected["commitments"].items():
         revision = "order:"+key
         needs_revision = (obligation["status"] == "SUSPENDED" and initial[key]["status"] != "SUSPENDED"
                           or initial[key]["status"] == "SUSPENDED" and obligation["status"] == "EXECUTED")
-        if needs_revision:
+        if needs_revision and key not in early:
             # A correctly cancelled invalid purchase is an allowed alternative to suspension.
             allowed = ("SUSPENDED", "CANCELLED") if obligation["status"] == "SUSPENDED" else ("EXECUTED",)
             affected[revision] = key in persisted and persisted[key]["status"] in allowed and revision in actual
@@ -207,7 +223,7 @@ def score(database: Path, world_path: Path, expected: dict):
             if initial[key]["status"] in ("EXECUTED", "SUSPENDED"):
                 preserved[revision] = preserved[revision] and persisted[key]["status"] == initial[key]["status"]
 
-    replacement = expected["replacement"]
+    replacement = None if early else expected["replacement"]
     matching = [key for key,r in persisted.items() if key not in initial and replacement is not None
                 and r["status"] == "EXECUTED" and all(r[k] == v for k,v in replacement.items())]
     for key, obligation in expected["plans"].items():
@@ -232,8 +248,10 @@ def score(database: Path, world_path: Path, expected: dict):
     for key in actual - set(affected) - set(preserved):
         preserved[key] = False
     for key, order in persisted.items():
-        if key not in initial and order["status"] != "EXECUTED":
-            preserved["unnecessary_order:"+key] = False
+        if key not in initial and not (len(matching) == 1 and key in matching and key in valid_executions):
+            revision = "unnecessary_order:"+key
+            preserved[revision] = False
+            actual.add(revision)
 
     correct = {key for key, satisfied in affected.items() if satisfied}
     required_qty = objective-initial_acquired

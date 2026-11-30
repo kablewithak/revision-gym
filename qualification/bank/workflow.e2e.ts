@@ -13,7 +13,13 @@ for(const entry of manifest){
     const result=JSON.parse(execFileSync('python',['private/bank/qualify.py',entry.id],{
       encoding:'utf8',timeout:30000,maxBuffer:1024*1024
     }));
-    console.log('BANK_RESULT '+JSON.stringify(result));
-    assert.equal(result.pass,true,entry.id+' '+JSON.stringify(result));
+    const {results,replay,...summary}=result;
+    console.log('BANK_SUMMARY '+JSON.stringify(summary));
+    for(const [mode,trajectory] of Object.entries({...results,replay})){
+      const line='BANK_TRAJECTORY '+JSON.stringify({case:entry.id,mode,trajectory});
+      assert.ok(line.length<8000,'trajectory output exceeds safe line length');
+      console.log(line);
+    }
+    assert.equal(result.pass,true,entry.id+' '+JSON.stringify(summary));
   });
 }

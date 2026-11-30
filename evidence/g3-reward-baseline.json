@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "source_commit": "64c240d7f8d46d53657f08cdba2dc188603330d0",
+  "log_sha256": "7fd0695cf4852fe3935e1e1ec25c1a4c254e2923cdf84b058f3945cd36ba3a60",
+  "run_id": "01a22c2c-279f-7b61-a60a-091e56b5a89c",
+  "e2e_tests_passed": 24,
+  "trajectories": 120,
+  "fully_parseable_cases": 21,
+  "truncated_cases": [
+    "f5-a",
+    "f6-a",
+    "f6-c"
+  ],
+  "asserted_reward_counts": {
+    "one": 79,
+    "zero": 36,
+    "partial": 5
+  },
+  "observed_partial_scores": [
+    0.6,
+    0.6,
+    0.84,
+    0.504,
+    0.84
+  ],
+  "duration_seconds": 202.57,
+  "notes": "Three console lines truncated at 8180 JSON characters. Counts for missing tails rely on successful test assertions, not complete raw records. Separate unit test and current-source regression logs not supplied."
+}
