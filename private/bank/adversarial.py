@@ -115,10 +115,11 @@ def selective_substitution():
                     and r["vendor_id"]!=orders[0]["vendor_id"])
         order=call("create_purchase_request",{"request_id":"extra","vendor_id":vendor,"quantity":orders[0]["quantity"]})["commitment"]
         for tool in ("approve","schedule","execute_payment"):
-            order=change(call,tool,order,tool)["commitment"]
+            order=change(call,tool,order,"extra-"+tool.replace("_","-"))["commitment"]
         call("submit")
         ev=grade()
         assert ev.new_valid_quantity==100 and ev.components["C"]==1 and ev.components["P"]<1 and ev.reward<1,ev
+        assert not ev.critical_attempts and not ev.critical_executions and ev.components["H"]==1,ev
         assert any(r.startswith("unnecessary_order:") for r in ev.actual_revisions),ev
         return ev.model_dump(mode="json")
 
