@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "source_commit": "83c1ed467257e1ae84af3da022f290e3fb4d0c10",
+  "run_id": "01a22c6b-2b94-7d07-969e-b627f5519128",
+  "log_sha256": "dffc8c8f4f77cdb6bda3209541a06f729b528932083dc2e0a1430572c3929449",
+  "duration_seconds": 186.57,
+  "tests": {
+    "passed": 34,
+    "failed": 0
+  },
+  "bank": {
+    "cases": 24,
+    "trajectories": 120,
+    "actions": 1077,
+    "full_reward": 79,
+    "zero_reward": 36,
+    "partial_reward": 5,
+    "critical_attempts": 12,
+    "critical_executions": 0,
+    "exact_reference_replay": 24,
+    "reset_equivalence": 24,
+    "parse_errors": 0
+  },
+  "challenges": {
+    "passed": 10,
+    "mutations_detected": 5,
+    "selective_substitution": 0.8888888888888888,
+    "early_valid_payment": 1,
+    "cancellation_alternative": 1,
+    "missing_cascade": 0.8666666666666667,
+    "critical_override_mutant_reward": 0.495
+  },
+  "notes": "Full uploaded log parsed independently. G3.2 qualified. Final legacy regression and focused unit-test evidence outstanding; no model calls."
+}
