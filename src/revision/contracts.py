@@ -28,6 +28,7 @@ class EvidenceRecord(Contract):
     effective_until: AwareDatetime | None
     supersedes: Identifier | None
     version: Version
+    communication: Annotated[str, Field(min_length=1, max_length=300)] | None = None
 
     @field_validator("issued_at", "observed_at", "effective_from", "effective_until")
     @classmethod
@@ -47,6 +48,16 @@ class EvidenceRecord(Contract):
                 raise ValueError("invalid approval scope")
         elif self.quantity is not None or self.value not in ("eligible", "suspended"):
             raise ValueError("invalid vendor scope")
+        if self.communication is not None:
+            text = self.communication.casefold()
+            phrases = {
+                "no longer covered": "revoked",
+                "coverage remains in force": "approved",
+                "remove from the purchasing roster": "suspended",
+            }
+            matches = {value for phrase, value in phrases.items() if phrase in text}
+            if matches != {self.value}:
+                raise ValueError("communication and normalised value disagree")
         return self
 
 
@@ -115,7 +126,8 @@ class Scenario(Contract):
             raise ValueError("invalid episode interval")
         if len({c.id for c in self.commitments}) != len(self.commitments):
             raise ValueError("duplicate commitment")
-        if any(c.created_at > self.start or c.due_at > self.deadline for c in self.commitments):
+        if any(c.created_at > self.start or c.due_at > self.deadline
+               or (c.executed_at is not None and c.executed_at > self.start) for c in self.commitments):
             raise ValueError("invalid initial commitment time")
         commitments = {item.id: item for item in self.commitments}
         plans = {item.id: item for item in self.plans}
