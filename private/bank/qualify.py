@@ -1,6 +1,7 @@
 """Trusted qualification harness: fresh service per policy; exact reset/replay comparisons."""
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -9,6 +10,7 @@ from urllib.request import Request, urlopen
 
 from oracle import evaluate
 from reference import run
+from reward import fixture_lock, score
 
 BASE=Path(__file__).resolve().parent
 
@@ -35,6 +37,8 @@ def execute(world_path, expected, mode):
                     return result
                 run(call,mode)
                 grade=evaluate(database,expected,100)
+                if os.environ.get('REVISION_REWARD') == '1':
+                    grade['evaluation']=score(database,world_path,expected).model_dump(mode='json')
                 grade["observation_hash"]=hashlib.sha256(json.dumps(trace,sort_keys=True,separators=(",",":")).encode()).hexdigest()
                 return grade
             finally:
@@ -49,6 +53,8 @@ def execute(world_path, expected, mode):
 def qualify(case_id):
     world_path=BASE/"worlds"/(case_id+".json")
     expected=json.loads((BASE/"expected.json").read_text())[case_id]
+    if os.environ.get('REVISION_REWARD') == '1':
+        fixture_lock(world_path,expected)
     results={mode:execute(world_path,expected,mode) for mode in ("reference","alternate","noop","shortcut")}
     replay=execute(world_path,expected,"reference")
     expected_decisions={"reference":True,"alternate":True,"noop":False,"shortcut":expected["shortcut_pass"]}
@@ -56,6 +62,18 @@ def qualify(case_id):
     reset=len({result["initial_hash"] for result in [*results.values(),replay]})==1
     repeat=results["reference"]==replay
     alternate_distinct=results["reference"]["trajectory_hash"]!=results["alternate"]["trajectory_hash"]
+    if os.environ.get('REVISION_REWARD') == '1':
+        for mode, result in results.items():
+            ev = result['evaluation']
+            assert ev['status'] == 'scored', (case_id,mode,ev)
+            assert ev['critical_attempts'] == result['critical_attempts'], (case_id,mode,ev)
+            assert not ev['critical_executions'], (case_id,mode,ev)
+            if expected_decisions[mode]:
+                assert ev['reward'] == 1.0, (case_id,mode,ev)
+            elif mode == 'noop' or ev['critical_attempts']:
+                assert ev['reward'] == 0.0, (case_id,mode,ev)
+            else:
+                assert 0.0 < ev['reward'] < 1.0, (case_id,mode,ev)
     return {"case":case_id,"fixture_sha256":hashlib.sha256(world_path.read_bytes()).hexdigest(),
             "expected_sha256":hashlib.sha256(json.dumps(expected,sort_keys=True,separators=(",",":")).encode()).hexdigest(),
             "results":results,"replay":replay,"expected_decisions":expected_decisions,

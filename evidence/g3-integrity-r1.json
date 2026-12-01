@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "source_commit": "c8520275ff63d29b02eaf671db505145edc54816",
+  "run_id": "01a22c53-f9b4-70ae-9502-667f445ba82b",
+  "log_sha256": "601e27d23d6c12dc2ada5cf521e2dc5a6533781b10734f227f42413b8ce936ed",
+  "status": "one_challenge_failed",
+  "duration_seconds": 216.4,
+  "tests": {
+    "passed": 33,
+    "failed": 1
+  },
+  "bank": {
+    "cases": 24,
+    "trajectories": 120,
+    "unique_case_mode_pairs": 120,
+    "actions": 1077,
+    "full_reward": 79,
+    "zero_reward": 36,
+    "partial_reward": 5,
+    "critical_attempts": 12,
+    "critical_executions": 0,
+    "exact_reference_replay": 24,
+    "reset_equivalence": 24,
+    "parse_errors": 0
+  },
+  "challenges": {
+    "passed": [
+      "future_boundary",
+      "issuer_override",
+      "bypass_payment_guard",
+      "early_valid_payment",
+      "cancellation_alternative",
+      "missing_cascade",
+      "history_mutation",
+      "isolation",
+      "reward_override"
+    ],
+    "failed": "selective_substitution",
+    "mutations_detected": 5,
+    "reason": "HTTP 400 INVALID_REQUEST: request_id execute_payment contains underscore forbidden by Identifier pattern",
+    "corrective_commit": "93a4b8c24ef9ba5c72d3e88d056e40b7847b863f"
+  },
+  "partial_rewards": {
+    "f3-a": 0.6,
+    "f3-c": 0.6,
+    "f8-a": 0.84,
+    "f8-b": 0.504,
+    "f8-c": 0.84
+  },
+  "notes": "Complete uploaded log parsed; all bank reference/replay objects exactly equal. No provider calls. Separate unit and historical regression logs not included."
+}
