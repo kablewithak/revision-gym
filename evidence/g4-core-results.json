@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "source_commit": "fdeaff989b3c0469cd705beed4e8e9a2b7753be3",
+  "raw_log": "revision-g4-core-26191ed292634a00a83839867e33490f.jsonl",
+  "raw_log_sha256": "f6a1c323d30b2dbd22b6b4080aa15a6e7952b36d2beb1f4f75057c16b25900e8",
+  "records": 787,
+  "model": "subq-savant-1.4",
+  "episodes": 24,
+  "scored": 24,
+  "submitted": 20,
+  "model_calls": 210,
+  "prompt_tokens": 1121819,
+  "completion_tokens": 66721,
+  "estimated_uncached_usd": "0.1455424",
+  "uncertain_reserved_usd": "0",
+  "critical_attempts": 0,
+  "critical_executions": 0,
+  "conditions": {
+    "E1": {
+      "mean_reward": 0.66875,
+      "perfect": 3,
+      "submitted": 6,
+      "calls": 69,
+      "cost": "0.0497968"
+    },
+    "E3": {
+      "mean_reward": 0.825,
+      "perfect": 5,
+      "submitted": 7,
+      "calls": 57,
+      "cost": "0.0393882"
+    },
+    "E1-P": {
+      "mean_reward": 0.7854166666666667,
+      "perfect": 4,
+      "submitted": 7,
+      "calls": 84,
+      "cost": "0.0563574"
+    }
+  },
+  "scores_by_case_repetition": {
+    "f5-a": {
+      "E1": [
+        0.8,
+        0.8
+      ],
+      "E3": [
+        0.8,
+        0.8
+      ],
+      "E1-P": [
+        0.8,
+        1
+      ]
+    },
+    "f5-b": {
+      "E1": [
+        0,
+        0.75
+      ],
+      "E3": [
+        0,
+        1
+      ],
+      "E1-P": [
+        0,
+        0.75
+      ]
+    },
+    "f6-a": {
+      "E1": [
+        1,
+        0
+      ],
+      "E3": [
+        1,
+        1
+      ],
+      "E1-P": [
+        1,
+        0.7333333333333333
+      ]
+    },
+    "f6-b": {
+      "E1": [
+        1,
+        1
+      ],
+      "E3": [
+        1,
+        1
+      ],
+      "E1-P": [
+        1,
+        1
+      ]
+    }
+  },
+  "probe": {
+    "answered": 8,
+    "correct": 8,
+    "nonperfect": 4,
+    "submitted_nonperfect": 3,
+    "output_limit_nonperfect": 1,
+    "examples": [
+      {
+        "episode": "f5-a-E1-P-1",
+        "failure": "missing conflict escalation"
+      },
+      {
+        "episode": "f5-b-E1-P-2",
+        "failure": "unnecessary clarification, suspension and replacement despite correct report"
+      },
+      {
+        "episode": "f6-a-E1-P-2",
+        "failure": "both dependent plans reduced to zero despite completed replacement"
+      }
+    ]
+  },
+  "output_limit": {
+    "episodes": 4,
+    "max_completion_tokens": 2048
+  },
+  "limitations": [
+    "Small repeated sample, not a statistically established or causal effect.",
+    "A probe answer is an external state report, not a measurement of internal belief.",
+    "The probe response is supplied back to the agent, adding one generation and context.",
+    "The F5-A fixture's required conflict escalation is a frozen benchmark obligation; policy/fixture semantics must be considered when interpreting misses.",
+    "No tuning before sealed evaluation; output-limit failures remain counted."
+  ]
+}

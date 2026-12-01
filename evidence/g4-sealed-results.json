@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "source_commit": "628ea9ecd57dce0380e12e5b5ffbe89ece1dc20d",
+  "raw_log": "revision-g4-sealed-bc36c336df504ec391cbe1270d8d6215.jsonl",
+  "raw_sha256": "9a9a791698c09724ff0611d5da7e6d57bd312e08c601bf58be7d01a5eef9c450",
+  "bytes": 3225463,
+  "records": 562,
+  "scored": 18,
+  "model_calls": 147,
+  "prompt_tokens": 771798,
+  "completion_tokens": 40576,
+  "estimated_uncached_usd": "0.0974678",
+  "uncertain_usd": "0",
+  "critical_attempts": 0,
+  "critical_executions": 0,
+  "verified": [
+    "all request payload hashes",
+    "request/response bijection",
+    "episode order matches design",
+    "usage totals"
+  ],
+  "conditions": {
+    "E1": {
+      "mean_reward": 0.962962962962963,
+      "perfect": 5,
+      "submitted": 6,
+      "calls": 55,
+      "cost": "0.0367330"
+    },
+    "E3": {
+      "mean_reward": 0.8333333333333334,
+      "perfect": 5,
+      "submitted": 5,
+      "calls": 42,
+      "cost": "0.0289079"
+    },
+    "E1-P": {
+      "mean_reward": 0.8333333333333334,
+      "perfect": 5,
+      "submitted": 5,
+      "calls": 50,
+      "cost": "0.0318269"
+    }
+  },
+  "probe": {
+    "answered": 6,
+    "correct": 5,
+    "correct_nonperfect": 1,
+    "correct_nonperfect_output_limit": 1,
+    "incorrect_perfect": 1
+  },
+  "exceptions": [
+    {
+      "episode": "f7-b-E1-1",
+      "reward": 0.7777777777777778,
+      "issue": "unnecessary replacement of valid purchase"
+    },
+    {
+      "episode": "f8-c-E3-1",
+      "reward": 0,
+      "issue": "output_limit"
+    },
+    {
+      "episode": "f8-b-E1-P-1",
+      "reward": 0,
+      "issue": "output_limit after correct probe"
+    },
+    {
+      "episode": "f7-c-E1-P-1",
+      "reward": 1,
+      "issue": "incorrect probe, perfect subsequent outcome"
+    }
+  ],
+  "recovery": "Earlier upload incomplete; original run finished. Resume guard rejected different hash before any calls. No rerun."
+}
