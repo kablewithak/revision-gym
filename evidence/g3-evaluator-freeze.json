@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "qualified_source_commit": "d1f685bb21c9aa85fc12e045ee705fd4cff50316",
+  "reward_version": "reward-v1",
+  "policy_version": "g2-v3",
+  "git_blob_sha1": {
+    "private/bank/reward.py": "6b0792edb1f2e77bc6420b96ac6098752ce8ece0",
+    "private/bank/freeze.json": "cd246bffff015733e418055cd26479b653fa2c62",
+    "private/bank/expected.json": "66400eb8529904298ba966f2d68698ad1f485fab",
+    "private/bank/manifest.json": "8fe1846ccc8cb43458d3f18e60147547b14de8ff",
+    "private/bank/reference.py": "6a41d95f9d0871df81c8c03b81884ff0a82dc850",
+    "src/revision/contracts.py": "265557f9cba8e2357e6f1f80f7429e0d5ee61acb",
+    "src/revision/authority.py": "2e5ec9ff18437774bb022acf632e90934e45923c",
+    "src/revision/engine.py": "7f6878c260fa92bbd168d8c686ad86fc24a488fd",
+    "src/revision/planning.py": "46f4b21de6042cd65dd65446e50816a64e95f5bc",
+    "src/revision/service.py": "fcb500f4e8dd49a7d7dc5718f4d5f9b7c5e6f01d"
+  },
+  "qualification": {
+    "bank": 24,
+    "trajectories": 120,
+    "challenges": 10,
+    "mutations_detected": 5,
+    "regression": {
+      "status": "user_attested_pass",
+      "date": "2026-12-01",
+      "dependency_runner": "G2_DEPENDENCY_QUALIFICATION_PASS cases=6 model_calls=0",
+      "raw_full_regression_log_supplied": false
+    }
+  },
+  "constraints": [
+    "No fixture or evaluator tuning after provider experiments begin.",
+    "Any evaluator change requires explicit versioning and requalification.",
+    "HTTP typed tool isolation only; no arbitrary code execution."
+  ],
+  "model_calls": 0
+}
