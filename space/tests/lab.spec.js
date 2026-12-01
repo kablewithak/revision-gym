@@ -11,6 +11,8 @@ for(const {name,width,height,deviceScaleFactor} of configurations){
    for(const e of state.connections){expect(e.error).toBeLessThan(1e-5);expect(e.modelError).toBeLessThan(1e-5)}
    for(const q of state.projected){expect(q.x).toBeGreaterThanOrEqual(0);expect(q.x).toBeLessThanOrEqual(state.viewport.width);expect(q.y).toBeGreaterThanOrEqual(0);expect(q.y).toBeLessThanOrEqual(state.viewport.height);expect(Math.abs(q.z)).toBeLessThanOrEqual(1)}
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+   const labels=await page.evaluate(()=>{const host=document.querySelector("#scene").getBoundingClientRect();const boxes=[...document.querySelectorAll(".scene-label:not([hidden])")].map(e=>e.getBoundingClientRect());return {clipped:boxes.some(r=>r.left<host.left||r.right>host.right||r.top<host.top||r.bottom>host.bottom),overlap:boxes.some((a,i)=>boxes.slice(i+1).some(b=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top))}});
+   expect(labels).toEqual({clipped:false,overlap:false});
    await page.locator(".scene-panel").screenshot({path:testInfo.outputPath(label+".png"),animations:"disabled"});
   }
   await page.getByRole("button",{name:"Next event"}).click();await expect(page.locator("#lab-event-title")).toHaveText("A message arrives");
