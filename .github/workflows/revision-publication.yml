@@ -1,0 +1,56 @@
+name: REVISION publication
+on:
+  pull_request:
+    paths:
+      - 'publication/**'
+      - '.github/workflows/revision-publication.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'publication/**'
+      - '.github/workflows/revision-publication.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: revision-publication-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser qualification tooling
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Qualify exact release candidate over HTTP
+        run: python publication/qualify.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: revision-publication-screenshots
+          path: publication/qualification-screenshots/
+          if-no-files-found: warn
+          retention-days: 7
+  publish:
+    needs: qualify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and publish only the approved public files
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_ID: ${{ vars.HF_SPACE_ID }}
+        shell: bash
+        run: bash publication/publish.sh
