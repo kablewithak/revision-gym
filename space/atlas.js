@@ -14,7 +14,7 @@ function coords(p){return layout==="score"?scoreXY(p):xy(p)}
 function line(a,b,color,alpha=1,w=1){ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
 function dot(p,r,color,alpha=1){ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill()}
 function label(t,x,y,align="center"){ctx.globalAlpha=.9;ctx.font="11px monospace";ctx.textAlign=align;ctx.fillStyle="#c2d1c5";ctx.fillText(t,x,y)}
-function draw(t){frame=0;const dt=last?Math.min(50,t-last):0;last=t;if(playing){phase=clamp(phase+dt/9500);slider.value=String(Math.round(phase*1000));if(phase===1){playing=false;play.textContent="Replay"}}ctx.clearRect(0,0,width,height);ctx.fillStyle="#0c1715";ctx.fillRect(0,0,width,height);
+function draw(t){frame=0;const dt=last?Math.min(50,t-last):0;last=t;if(playing){phase=clamp(phase+dt/9500);slider.value=String(Math.round(phase*1000));update();if(phase===1){playing=false;play.textContent="Replay"}}ctx.clearRect(0,0,width,height);ctx.fillStyle="#0c1715";ctx.fillRect(0,0,width,height);
 const root={x:width*.5,y:height*.5},scale=Math.min(width,height);
 if(layout==="branch"){
 for(let k=1;k<=5;k++){ctx.globalAlpha=.12;ctx.strokeStyle=palette.line;ctx.lineWidth=.6;ctx.beginPath();ctx.arc(root.x,root.y,scale*.082*k,0,Math.PI*2);ctx.stroke()}
@@ -33,9 +33,9 @@ function choose(id){focus=id;select.value=id;const e=rows.find(x=>x.id===id);doc
 rows.forEach(e=>{const o=document.createElement("option");o.value=e.id;o.textContent=e.id.toUpperCase()+" · "+e.reward.toFixed(3);select.append(o)});
 select.addEventListener("change",()=>choose(select.value));mode.addEventListener("change",()=>{layout=mode.value;phase=1;slider.value="1000";stop();update();schedule()});
 slider.addEventListener("input",()=>{stop();phase=Number(slider.value)/1000;update();schedule()});
-play.addEventListener("click",()=>{if(playing){stop();return}if(phase===1)phase=0;playing=true;last=0;play.textContent="Pause";schedule()});
+play.addEventListener("click",()=>{if(playing){stop();return}if(phase===1)phase=0;if(reduced.matches){phase=1;slider.value="1000";update();schedule();return}playing=true;last=0;play.textContent="Pause";schedule()});
 canvas.addEventListener("click",ev=>{const b=canvas.getBoundingClientRect(),x=ev.clientX-b.left,y=ev.clientY-b.top;const candidates=points.map((p,i)=>({p,i,d:Math.hypot(coords(p).x-x,coords(p).y-y)})).filter(o=>layout==="score"||phase-o.i/points.length*.72>=.22);candidates.sort((a,b)=>a.d-b.d);if(candidates[0]?.d<18)choose(candidates[0].p.e.id)});
 new ResizeObserver(()=>{const b=canvas.getBoundingClientRect();width=b.width;height=b.height;ratio=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);schedule()}).observe(canvas);
 new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(!visible)stop();else schedule()}).observe(canvas);
 reduced.addEventListener("change",()=>{if(reduced.matches){stop();phase=1;slider.value="1000";update();schedule()}});
-slider.addEventListener("change",update);phase=1;slider.value="1000";update();schedule();
+slider.addEventListener("change",update);phase=reduced.matches?1:0;slider.value=String(Math.round(phase*1000));play.textContent=phase===1?"Replay":"Play";update();schedule();
