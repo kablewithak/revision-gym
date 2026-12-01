@@ -1,0 +1,39 @@
+name: Space rendering qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/revision-space]
+    paths: ['space/**', '.github/workflows/space-qualification.yml']
+  pull_request:
+    paths: ['space/**', '.github/workflows/space-qualification.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: space
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install frontend dependencies
+        run: |
+          if test -f package-lock.json; then npm ci; else npm install --no-audit --no-fund; fi
+      - run: npm run test:geometry
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rendering-lab-qualification
+          path: |
+            space/test-results/
+            space/playwright-report/
+            space/package-lock.json
+          if-no-files-found: warn
