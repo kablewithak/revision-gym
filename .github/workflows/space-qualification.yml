@@ -6,11 +6,15 @@ on:
     paths: ['space/**', '.github/workflows/space-qualification.yml']
   pull_request:
     paths: ['space/**', '.github/workflows/space-qualification.yml']
+concurrency:
+  group: space-qualification-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   browser:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: space
@@ -37,3 +41,4 @@ jobs:
             space/playwright-report/
             space/package-lock.json
           if-no-files-found: warn
+          retention-days: 7
