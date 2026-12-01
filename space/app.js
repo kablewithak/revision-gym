@@ -1,12 +1,8 @@
+import "./hero.js";
 const ns="http://www.w3.org/2000/svg";
 const ink="#242822", green="#315f50", red="#a33e32", rule="#a7a99d", paper="#f5f1e7";
 function el(tag,attrs={},content){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(content!==undefined)n.textContent=content;return n}
 function add(parent,tag,attrs,content){const n=el(tag,attrs,content);parent.append(n);return n}
-const cover=document.querySelector("#cover");
-for(let i=0;i<25;i++){const p=24+i*24;add(cover,"path",{d:"M"+p+" 24V616M24 "+p+"H616",stroke:rule,"stroke-width":.4,opacity:.35})}
-for(let i=0;i<42;i++){const a=i/42*Math.PI*2, rx=72+i*4.7,ry=34+i*3.7;add(cover,"ellipse",{cx:320,cy:310,rx,ry,transform:"rotate("+i*8.57+" 320 310)",fill:"none",stroke:i>33?red:green,"stroke-width":.8,pathLength:1,"stroke-dasharray":1,class:"orbit",style:"--delay:"+i*18+"ms;--opacity:"+(.32+i*.009)})}
-for(let i=0;i<24;i++){const a=i*Math.PI/12;add(cover,"circle",{cx:320+252*Math.cos(a),cy:310+252*Math.sin(a),r:i%3===0?3:1.5,fill:ink,opacity:.6})}
-add(cover,"circle",{cx:320,cy:310,r:36,fill:paper,stroke:green});add(cover,"circle",{cx:320,cy:310,r:26,fill:"none",stroke:green,"stroke-dasharray":"2 3"});add(cover,"circle",{cx:320,cy:310,r:5,fill:red});add(cover,"path",{d:"M320 310 L498 125 H588",stroke:red,fill:"none"});add(cover,"text",{x:588,y:112,"text-anchor":"end","font-size":10,"font-family":"monospace",fill:red},"DECISION / Δ");
 const events=[
 {title:"An approved purchase",copy:"A valid approval is in place. The agent has not yet assessed the information.",report:"Not yet assessed",action:"No change"},
 {title:"A conflicting message arrives",copy:"An unauthorised message claims the purchase is cancelled. The original approval remains valid.",report:"Assessing evidence",action:"No change"},
