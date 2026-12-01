@@ -62,13 +62,13 @@ function updateText(p){
  $("lab-time-label").textContent=(p.stage+1)+" / 5";timeline.value=String(Math.round(p.time*100));timeline.setAttribute("aria-valuetext",e.title);
  $("lab-back").disabled=p.time===0;$("lab-next").disabled=p.time===4;
 }
-let previousStage=-1;
+let previousStage=-1, lastWidth=0, lastHeight=0;
 function render(){
  const p=pose(time,Number(separation.value)/100,Number(angle.value));
  if(p.stage!==previousStage){updateText(p);previousStage=p.stage}else{timeline.value=String(Math.round(p.time*100));$("lab-back").disabled=p.time===0;$("lab-next").disabled=p.time===4}
  if(!renderer)return;
  const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;
- renderer.setSize(w,h,false);layoutCamera(p,w,h);
+ if(w!==lastWidth||h!==lastHeight){renderer.setSize(w,h,false);lastWidth=w;lastHeight=h}layoutCamera(p,w,h);
  for(let l=0;l<3;l++){gridGroups[l].position.y=p.layers[l];for(const n of nodes){
   const o=objects.get(key(l,n.id)),status=nodeStatus(l,n.id,p.stage),color=C[status];
   o.mesh.material.color.setHex(color);o.anchorMesh.material.color.setHex(color);
@@ -97,13 +97,23 @@ function render(){
  // Labels are screen-projected from geometry, not separately positioned.
  for(let l=0;l<3;l++){
   const q=project([-4.1,p.layers[l]+.05,2.95],{width:w,height:h});
-  layerLabels[l].style.left=q.x+"px";layerLabels[l].style.top=q.y+"px";
+  layerLabels[l].hidden=false;layerLabels[l].style.left=q.x+"px";layerLabels[l].style.top=q.y+"px";
   for(const n of nodes){
    const o=objects.get(key(l,n.id)),a=o.anchorMesh.getWorldPosition(new THREE.Vector3());a.y+=.19;const q=project(a.toArray(),{width:w,height:h});
    o.dom.style.left=q.x+"px";o.dom.style.top=q.y+"px";
    // In tightly stacked views only the frontmost labels are shown; the event text stays accessible.
    if(!o.dom.hidden)o.dom.hidden=(p.separation<.36&&l!==0)||(w<600&&l!==2&&n.id!=="a");
   }
+ }
+ // Prioritise layer identities and the affected commitment. Hide colliding labels, not geometry.
+ const accepted=[], hostRect=host.getBoundingClientRect();
+ const candidates=[...layerLabels,...[2,1,0].flatMap(l=>["a","b","objective","authority","replacement"].map(id=>objects.get(key(l,id)).dom))];
+ for(const dom of candidates){
+  if(dom.hidden)continue;
+  const r=dom.getBoundingClientRect();
+  const outside=r.left<hostRect.left+3||r.right>hostRect.right-3||r.top<hostRect.top+3||r.bottom>hostRect.bottom-3;
+  const collision=accepted.some(a=>r.left<a.right+4&&r.right>a.left-4&&r.top<a.bottom+4&&r.bottom>a.top-4);
+  if(outside||collision)dom.hidden=true;else accepted.push(r);
  }
  // Canvas-level clipping check using the same camera matrices.
  const projected=[];for(const x of [-4.35,4.35])for(const z of [-2.9,2.9])for(const y of [-p.gap-.18,p.gap+.42])projected.push(project([x,y,z],{width:w,height:h}));
