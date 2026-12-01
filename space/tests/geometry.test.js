@@ -5,7 +5,7 @@ test("every connection remains attached across forward and reverse transforms",(
  for(const s of [0,.25,.5,.75,1,.5,0])for(const t of [0,1.4,2,3.6,4,0])for(const a of [-35,0,35]){
   const p=pose(t,s,a);
   for(const e of connections(p)){assert.deepEqual(e.a,anchor(...e.from,p));assert.deepEqual(e.b,anchor(...e.to,p));assert(e.a.every(Number.isFinite));assert(e.b.every(Number.isFinite))}
-  assert(p.layers[0]>p.layers[1]&&p.layers[1]>p.layers[2]);
+  assert(p.layers[0]-p.layers[1]>.665&&p.layers[1]-p.layers[2]>.665);
  }
 });
 test("preservation failure only affects executed layer",()=>{
