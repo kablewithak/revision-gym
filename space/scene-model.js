@@ -20,7 +20,7 @@ export const clamp=(x,min,max)=>Math.min(max,Math.max(min,x));
 export function pose(time,separation,angle){
  if(![time,separation,angle].every(Number.isFinite))throw new TypeError("Finite scene inputs required");
  const t=clamp(time,0,4),s=clamp(separation,0,1),a=clamp(angle,-35,35);
- const gap=.48+s*3.1;
+ const gap=.78+s*2.8; // clearance: lower anchor top .485, upper plate underside -.18
  return {time:t,separation:s,angle:a,gap,stage:Math.floor(t+1e-8),layers:[gap,0,-gap]};
 }
 export function nodeStatus(layer,id,stage){
